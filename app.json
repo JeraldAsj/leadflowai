@@ -1,11 +1,11 @@
 {
   "expo": {
-    "name": "Dynascope",
-    "slug": "Dynascope",
+    "name": "LeadFlow AI ",
+    "slug": "leadflowai",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
-    "scheme": "dynascope",
+    "scheme": "leadflowai",
     "userInterfaceStyle": "automatic",
     "newArchEnabled": true,
     "ios": {
@@ -13,13 +13,17 @@
     },
     "android": {
       "adaptiveIcon": {
-        "backgroundColor": "#E6F4FE",
-        "foregroundImage": "./assets/images/android-icon-foreground.png",
-        "backgroundImage": "./assets/images/android-icon-background.png",
-        "monochromeImage": "./assets/images/android-icon-monochrome.png"
+        "foregroundImage": "./assets/images/adaptive-icon.png",
+        "backgroundColor": "#000000"
       },
       "edgeToEdgeEnabled": true,
-      "predictiveBackGestureEnabled": false
+      "predictiveBackGestureEnabled": false,
+      "package": "com.stephenjerald.leadflowai",
+      "config": {
+        "googleMaps": {
+          "apiKey": "AIzaSyCKkOwVqlDd_-sBOLneIfjZe3ENhBSYXOw"
+        }
+      }
     },
     "web": {
       "output": "static",
@@ -33,7 +37,7 @@
           "image": "./assets/images/splash-icon.png",
           "imageWidth": 200,
           "resizeMode": "contain",
-          "backgroundColor": "#ffffff",
+          "backgroundColor": "#000000",
           "dark": {
             "backgroundColor": "#000000"
           }
@@ -43,6 +47,12 @@
     "experiments": {
       "typedRoutes": true,
       "reactCompiler": true
+    },
+    "extra": {
+      "router": {},
+      "eas": {
+        "projectId": "0c782b6f-e7c9-40e1-b814-f68cca95ba93"
+      }
     }
   }
 }
