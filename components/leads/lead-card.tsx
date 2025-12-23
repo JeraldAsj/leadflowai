@@ -1,7 +1,7 @@
 /**
  * LeadCard - reusable lead display component
  * Used in: Chat, Dashboard, Notification screens
- * Separation: Pure UI component - no business logic
+ * @module LeadCard
  */
 
 import { ScoreBadge } from "@/components/ui/badge";
@@ -10,24 +10,24 @@ import { Icon } from "@/components/ui/icon";
 import { Text } from "@/components/ui/text";
 import { formatDistance } from "@/lib/distance";
 import { cn } from "@/lib/utils";
-import type { Lead } from "@/types";
+import type { LeadCardProps } from "@/types";
 import { MapPin, Phone, TrendingUp } from "lucide-react-native";
 import * as React from "react";
 import { View } from "react-native";
 
-interface LeadCardProps {
-  lead: Lead;
-  distance?: number | null;
-  isBestMatch?: boolean;
-  isHighlighted?: boolean;
-  onPress?: () => void;
-  onAccept?: () => void;
-  onDecline?: () => void;
-  showActions?: boolean;
-  compact?: boolean;
-}
-
-export function LeadCard({
+/**
+ * A card displaying lead information with optional actions.
+ * Supports full and compact layouts.
+ *
+ * @example
+ * <LeadCard
+ *   lead={lead}
+ *   distance={1500}
+ *   isBestMatch
+ *   onPress={() => router.push(`/lead/${lead.id}`)}
+ * />
+ */
+export const LeadCard = React.memo(function LeadCard({
   lead,
   distance,
   isBestMatch = false,
@@ -149,24 +149,4 @@ export function LeadCard({
   }
 
   return <View className={cardClassName}>{content}</View>;
-}
-
-/**
- * Compact lead card for chat interface
- */
-export function LeadCardCompact({
-  lead,
-  onPress,
-}: {
-  lead: Lead;
-  onPress?: () => void;
-}) {
-  return (
-    <LeadCard
-      lead={lead}
-      compact
-      isHighlighted={lead.matchScore > 80}
-      onPress={onPress}
-    />
-  );
-}
+});

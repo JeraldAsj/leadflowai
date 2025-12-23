@@ -1,11 +1,22 @@
 /**
  * Lead Details Screen - Dynamic route for lead viewing
  * Used after accepting from notification or clicking from dashboard
+ * Refactored to use reusable components
  */
 
+import {
+  ActionFooter,
+  BackButton,
+  ErrorState,
+  InfoRow,
+  ParameterRow,
+  SectionCard,
+  StatusPill,
+} from "@/components/common";
 import { ScoreBadge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import { Icon } from "@/components/ui/icon";
 import { Text } from "@/components/ui/text";
 import { useLeads } from "@/hooks";
 import { Stack, useLocalSearchParams, useRouter } from "expo-router";
@@ -18,9 +29,7 @@ import {
   View,
 } from "react-native";
 
-import { Icon } from "@/components/ui/icon";
 import {
-  ChevronLeft,
   Clock,
   Home,
   IndianRupee,
@@ -42,24 +51,13 @@ export default function LeadDetailsScreen() {
 
   if (!lead) {
     return (
-      <SafeAreaView className="flex-1 bg-background items-center justify-center p-8">
-        <View className="bg-muted p-8 rounded-[48px] mb-8 border border-border/10 shadow-2xl">
-          <Icon as={XCircle} size={48} className="text-muted-foreground" />
-        </View>
-        <Text className="text-3xl font-black text-foreground text-center mb-3 tracking-tighter">
-          Lead Expired
-        </Text>
-        <Text className="text-muted-foreground text-center mb-10 px-8 font-medium leading-relaxed">
-          This lead record is no longer available in the active directory.
-        </Text>
-        <Button
-          variant="premium"
-          className="w-full h-16 rounded-2xl"
-          onPress={() => router.back()}
-        >
-          Return to Dashboard
-        </Button>
-      </SafeAreaView>
+      <ErrorState
+        icon={XCircle}
+        title="Lead Expired"
+        message="This lead record is no longer available in the active directory."
+        onRetry={() => router.back()}
+        retryLabel="Return to Dashboard"
+      />
     );
   }
 
@@ -76,14 +74,7 @@ export default function LeadDetailsScreen() {
     <>
       <Stack.Screen options={{ headerShown: false }} />
       <SafeAreaView className="flex-1 bg-background">
-        <View className="absolute top-12 left-6 z-50">
-          <Pressable
-            onPress={() => router.back()}
-            className="bg-primary p-3 rounded-2xl border border-white/10 backdrop-blur-md shadow-xl"
-          >
-            <Icon as={ChevronLeft} size={20} className="text-white" />
-          </Pressable>
-        </View>
+        <BackButton onPress={() => router.back()} />
         <ScrollView
           className="flex-1 mt-4"
           showsVerticalScrollIndicator={false}
@@ -112,45 +103,20 @@ export default function LeadDetailsScreen() {
 
           <View className="px-6 gap-8">
             {/* Contact Information */}
-            <View className="gap-4">
-              <Text className="text-[10px] font-black text-muted-foreground uppercase tracking-[3px] ml-2">
-                Secure Contact
-              </Text>
-              <Card className="rounded-[48px] border-white/10 bg-white shadow-2xl p-8">
-                <View className="gap-8">
-                  <View className="flex-row items-center gap-5">
-                    <View className="bg-primary/10 p-4 rounded-[20px] border border-primary/20">
-                      <Icon as={Phone} size={20} className="text-primary" />
-                    </View>
-                    <View className="flex-1">
-                      <Text className="text-[10px] font-black text-muted-foreground uppercase tracking-widest mb-1 opacity-60">
-                        Direct Mobile
-                      </Text>
-                      <Text className="text-xl font-black text-foreground">
-                        {lead.phone}
-                      </Text>
-                    </View>
-                  </View>
-
-                  <View className="flex-row items-center gap-5">
-                    <View className="bg-primary/10 p-4 rounded-[20px] border border-primary/20">
-                      <Icon as={Mail} size={20} className="text-primary" />
-                    </View>
-                    <View className="flex-1">
-                      <Text className="text-[10px] font-black text-muted-foreground uppercase tracking-widest mb-1 opacity-60">
-                        verified email
-                      </Text>
-                      <Text
-                        className="text-xl font-black text-foreground"
-                        numberOfLines={1}
-                      >
-                        {lead.email}
-                      </Text>
-                    </View>
-                  </View>
-                </View>
-              </Card>
-            </View>
+            <SectionCard title="Secure Contact">
+              <View className="gap-8">
+                <InfoRow
+                  icon={Phone}
+                  label="Direct Mobile"
+                  value={lead.phone}
+                />
+                <InfoRow
+                  icon={Mail}
+                  label="verified email"
+                  value={lead.email}
+                />
+              </View>
+            </SectionCard>
 
             {/* Location Details */}
             <View className="gap-4">
@@ -178,128 +144,65 @@ export default function LeadDetailsScreen() {
             </View>
 
             {/* Project Parameters */}
-            <View className="gap-4">
-              <Text className="text-[10px] font-black text-muted-foreground uppercase tracking-[3px] ml-2">
-                Project Parameters
-              </Text>
-              <Card className="rounded-[48px] border-white/10 bg-white shadow-2xl p-8">
-                <View className="gap-6">
-                  <View className="flex-row items-center justify-between">
-                    <View className="flex-row items-center gap-4">
-                      <View className="p-3 rounded-xl">
-                        <Icon as={Layers} size={16} className="text-primary" />
-                      </View>
-                      <Text className="text-sm font-bold text-foreground">
-                        Property Type
-                      </Text>
-                    </View>
-                    <Text className="text-sm font-black text-foreground">
-                      Residental High-Rise
-                    </Text>
-                  </View>
-
-                  <View className="flex-row items-center justify-between">
-                    <View className="flex-row items-center gap-4">
-                      <View className="p-3">
-                        <Icon
-                          as={IndianRupee}
-                          size={16}
-                          className="text-primary"
-                        />
-                      </View>
-                      <Text className="text-sm font-bold text-foreground">
-                        Project Budget
-                      </Text>
-                    </View>
-                    <Text className="text-sm font-black text-foreground">
-                      ₹4.5Cr - ₹6.2Cr
-                    </Text>
-                  </View>
-
-                  <View className="flex-row items-center justify-between">
-                    <View className="flex-row items-center gap-4">
-                      <View className="p-3">
-                        <Icon as={Home} size={16} className="text-primary" />
-                      </View>
-                      <Text className="text-sm font-bold text-foreground">
-                        Total Area
-                      </Text>
-                    </View>
-                    <Text className="text-sm font-black text-foreground">
-                      2,450 Sq.Ft
-                    </Text>
-                  </View>
-                </View>
-              </Card>
-            </View>
+            <SectionCard title="Project Parameters">
+              <View className="gap-6">
+                <ParameterRow
+                  icon={Layers}
+                  label="Property Type"
+                  value="Residental High-Rise"
+                />
+                <ParameterRow
+                  icon={IndianRupee}
+                  label="Project Budget"
+                  value="₹4.5Cr - ₹6.2Cr"
+                />
+                <ParameterRow
+                  icon={Home}
+                  label="Total Area"
+                  value="2,450 Sq.Ft"
+                />
+              </View>
+            </SectionCard>
 
             {/* Operational Timeline */}
-            <View className="gap-4">
-              <Text className="text-[10px] font-black text-muted-foreground uppercase tracking-[3px] ml-2">
-                Operational Timeline
-              </Text>
-              <Card className="rounded-[48px] border-white/10 bg-white shadow-2xl p-8">
-                <View className="gap-6">
-                  <View className="flex-row items-center justify-between">
-                    <View className="flex-row items-center gap-4">
-                      <View className="p-3">
-                        <Icon as={Clock} size={16} className="text-primary" />
-                      </View>
-                      <Text className="text-sm font-bold text-foreground">
-                        Closing Window
-                      </Text>
-                    </View>
-                    <View className="bg-primary/10 px-3 py-1 rounded-lg border border-primary/20">
-                      <Text className="text-[10px] font-black text-primary uppercase">
-                        15-30 Days
-                      </Text>
-                    </View>
-                  </View>
-
-                  <View className="flex-row items-center justify-between">
-                    <View className="flex-row items-center gap-4">
-                      <View className="p-3">
-                        <Icon as={Target} size={16} className="text-primary" />
-                      </View>
-                      <Text className="text-sm font-bold text-foreground">
-                        Priority Level
-                      </Text>
-                    </View>
-                    <View className="bg-destructive/10 px-3 py-1 rounded-lg border border-destructive/20">
-                      <Text className="text-[10px] font-black text-destructive uppercase">
-                        CRITICAL
-                      </Text>
-                    </View>
-                  </View>
-                </View>
-              </Card>
-            </View>
+            <SectionCard title="Operational Timeline">
+              <View className="gap-6">
+                <ParameterRow
+                  icon={Clock}
+                  label="Closing Window"
+                  value={<StatusPill label="15-30 Days" variant="primary" />}
+                />
+                <ParameterRow
+                  icon={Target}
+                  label="Priority Level"
+                  value={<StatusPill label="CRITICAL" variant="destructive" />}
+                />
+              </View>
+            </SectionCard>
           </View>
         </ScrollView>
 
         {/* Fixed Action Footer */}
-        <View className="absolute bottom-0 left-0 right-0 p-6 bg-background/80 backdrop-blur-xl border-t border-white/5">
-          <View className="gap-4">
-            <Button onPress={handleContact}>
-              <Icon
-                as={PhoneCall}
-                size={20}
-                className="text-primary-foreground"
-              />
-              <Text className="text-primary-foreground font-black uppercase tracking-widest text-[10px]">
-                Contact Lead
-              </Text>
-            </Button>
-            <Pressable
-              onPress={handleDecline}
-              className="items-center py-4 rounded-2xl bg-white/5 "
-            >
-              <Text className="text-destructive font-black uppercase tracking-widest text-[10px]">
-                Dismiss from active directory
-              </Text>
-            </Pressable>
-          </View>
-        </View>
+        <ActionFooter>
+          <Button onPress={handleContact}>
+            <Icon
+              as={PhoneCall}
+              size={20}
+              className="text-primary-foreground"
+            />
+            <Text className="text-primary-foreground font-black uppercase tracking-widest text-[10px]">
+              Contact Lead
+            </Text>
+          </Button>
+          <Pressable
+            onPress={handleDecline}
+            className="items-center py-4 rounded-2xl bg-white/5 "
+          >
+            <Text className="text-destructive font-black uppercase tracking-widest text-[10px]">
+              Dismiss from active directory
+            </Text>
+          </Pressable>
+        </ActionFooter>
       </SafeAreaView>
     </>
   );

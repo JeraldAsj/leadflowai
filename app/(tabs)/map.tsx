@@ -1,26 +1,21 @@
 /**
  * Map Screen - Location with Battery Optimization (Task 4)
  * Shows real map with user location and nearest lead markers
+ * Refactored to use reusable components
  */
 
-import { LeadCard } from "@/components/leads/LeadCard";
-import { Button } from "@/components/ui/button";
+import { ErrorState, LoadingState } from "@/components/common";
+import { LeadCard } from "@/components/leads";
+import { Icon } from "@/components/ui/icon";
 import { Text } from "@/components/ui/text";
 import { useLeads, useLocation } from "@/hooks";
 import { formatDistance } from "@/lib/distance";
 import * as Location from "expo-location";
 import { useRouter } from "expo-router";
 import React, { useEffect, useRef, useState } from "react";
-import {
-  ActivityIndicator,
-  Pressable,
-  SafeAreaView,
-  StyleSheet,
-  View,
-} from "react-native";
+import { Pressable, SafeAreaView, StyleSheet, View } from "react-native";
 import MapView, { Marker, PROVIDER_GOOGLE } from "react-native-maps";
 
-import { Icon } from "@/components/ui/icon";
 import { BlurView } from "expo-blur";
 import { Crosshair, LandPlot, MapPin, RefreshCw } from "lucide-react-native";
 
@@ -72,36 +67,18 @@ export default function MapScreen() {
   }, [coords]);
 
   if (isLoading && !coords) {
-    return (
-      <SafeAreaView className="flex-1 bg-background items-center justify-center">
-        <ActivityIndicator size="large" color="hsl(199, 65%, 50%)" />
-        <Text className="text-sm font-black text-muted-foreground mt-8 uppercase tracking-[4px]">
-          Locating...
-        </Text>
-      </SafeAreaView>
-    );
+    return <LoadingState message="Locating..." />;
   }
 
   if (error) {
     return (
-      <SafeAreaView className="flex-1 bg-background items-center justify-center p-8">
-        <View className="bg-destructive/10 p-8 rounded-[48px] mb-8 border border-destructive/20 shadow-2xl">
-          <Icon as={MapPin} size={48} className="text-destructive" />
-        </View>
-        <Text className="text-3xl font-black text-foreground text-center mb-3 tracking-tighter">
-          Location Lost
-        </Text>
-        <Text className="text-muted-foreground text-center mb-10 px-6 font-medium leading-relaxed">
-          {error}
-        </Text>
-        <Button
-          variant="premium"
-          onPress={refresh}
-          className="w-full h-16 rounded-2xl shadow-xl"
-        >
-          Retry Connection
-        </Button>
-      </SafeAreaView>
+      <ErrorState
+        icon={MapPin}
+        title="Location Lost"
+        message={error}
+        onRetry={refresh}
+        retryLabel="Retry Connection"
+      />
     );
   }
 

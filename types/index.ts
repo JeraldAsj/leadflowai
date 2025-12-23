@@ -67,3 +67,11 @@ export interface LocationState {
   isLoading: boolean;
   error: string | null;
 }
+
+// Component prop types
+export * from "./chat";
+export * from "./common";
+export * from "./dashboard";
+export * from "./leads";
+export * from "./notification";
+export * from "./ocr";

@@ -1,26 +1,31 @@
 /**
- * Dashboard components - Sort/Filter controls, Header, Empty State
+ * SortFilterBar - Sort and filter controls for dashboard
+ * @module SortFilterBar
  */
 
 import { Icon } from "@/components/ui/icon";
 import { Text } from "@/components/ui/text";
-import type { SortBy, SortOrder } from "@/hooks/useLeads";
 import { cn } from "@/lib/utils";
+import type { SortFilterBarProps } from "@/types";
 import { LayoutGrid, ListFilter, SlidersHorizontal } from "lucide-react-native";
 import * as React from "react";
 import { Switch, TouchableOpacity, View } from "react-native";
 
-interface SortFilterBarProps {
-  sortBy: SortBy;
-  sortOrder: SortOrder;
-  onSortByChange: (sortBy: SortBy) => void;
-  onSortOrderChange: (order: SortOrder) => void;
-  filterEnabled: boolean;
-  onFilterChange: (enabled: boolean) => void;
-  filterThreshold?: number;
-}
-
-export function SortFilterBar({
+/**
+ * Sort and filter controls for the dashboard.
+ * Includes score/distance sorting and precision filter toggle.
+ *
+ * @example
+ * <SortFilterBar
+ *   sortBy="score"
+ *   sortOrder="desc"
+ *   onSortByChange={setSortBy}
+ *   onSortOrderChange={setSortOrder}
+ *   filterEnabled={filterEnabled}
+ *   onFilterChange={setFilterEnabled}
+ * />
+ */
+export const SortFilterBar = React.memo(function SortFilterBar({
   sortBy,
   sortOrder,
   onSortByChange,
@@ -178,68 +183,4 @@ export function SortFilterBar({
       </TouchableOpacity>
     </View>
   );
-}
-
-interface DashboardHeaderProps {
-  totalCount: number;
-  filteredCount: number;
-}
-
-export function DashboardHeader({
-  totalCount,
-  filteredCount,
-}: DashboardHeaderProps) {
-  return (
-    <View className="px-6 pt-12 pb-6">
-      <Text className="text-5xl font-black text-foreground tracking-tighter mb-4">
-        Leads
-      </Text>
-
-      <View className="flex-row items-center gap-4">
-        <View className="bg-primary/10 px-4 py-2 rounded-2xl border border-primary/20 flex-row items-center gap-2">
-          <Text className="text-primary font-black text-xl">
-            {filteredCount}
-          </Text>
-          <Text className="text-[10px] font-black text-primary uppercase tracking-widest">
-            Qualified
-          </Text>
-        </View>
-        <Text className="text-xs font-bold text-muted-foreground leading-tight flex-1">
-          System found {totalCount} total entries in your local perimeter.
-        </Text>
-      </View>
-    </View>
-  );
-}
-
-interface EmptyStateProps {
-  icon?: React.ReactNode;
-  title: string;
-  description: string;
-}
-
-export function EmptyState({
-  icon = "📭",
-  title,
-  description,
-}: EmptyStateProps) {
-  return (
-    <View className="flex-1 items-center justify-center p-12">
-      <View className="items-center justify-center p-12 bg-white/5 rounded-[48px] border border-white/10 border-dashed">
-        <View className="mb-6 opacity-20">
-          {typeof icon === "string" ? (
-            <Text className="text-6xl">{icon}</Text>
-          ) : (
-            icon
-          )}
-        </View>
-      </View>
-      <Text className="text-2xl font-black text-foreground text-center mb-2 tracking-tighter">
-        {title}
-      </Text>
-      <Text className="text-muted-foreground text-center font-medium leading-relaxed uppercase text-[10px] tracking-widest opacity-60">
-        {description}
-      </Text>
-    </View>
-  );
-}
+});

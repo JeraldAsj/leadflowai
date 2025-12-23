@@ -1,30 +1,25 @@
 /**
  * OCR Screen - ID Card Capture & Validation (Task 1)
  * Uses @react-native-ml-kit/text-recognition for real OCR
+ * Refactored to use reusable components
  */
 
-import { EmptyState } from "@/components/dashboard/DashboardComponents";
+import { ScreenHeader, ToggleTabs } from "@/components/common";
+import { EmptyState } from "@/components/dashboard";
 import {
+  HistoryCard,
   ImagePickerButtons,
   OcrResultsForm,
-} from "@/components/ocr/OcrComponents";
+} from "@/components/ocr";
 import { Card } from "@/components/ui/card";
 import { Icon } from "@/components/ui/icon";
 import { Text } from "@/components/ui/text";
 import { parseOcrText } from "@/lib/ocr-parser";
 import { ocrHistoryStorage } from "@/lib/storage";
-import { cn } from "@/lib/utils";
 import type { OcrExtractedData } from "@/types";
 import TextRecognition from "@react-native-ml-kit/text-recognition";
 import * as ImagePicker from "expo-image-picker";
-import {
-  ChevronRight,
-  FileSearch,
-  History,
-  Scan,
-  Trash2,
-  User,
-} from "lucide-react-native";
+import { ChevronRight, FileSearch, History, Scan } from "lucide-react-native";
 import React, { useCallback, useEffect, useState } from "react";
 import {
   ActivityIndicator,
@@ -33,7 +28,6 @@ import {
   Pressable,
   SafeAreaView,
   ScrollView,
-  TouchableOpacity,
   View,
 } from "react-native";
 
@@ -42,7 +36,7 @@ export default function OcrScreen() {
   const [isProcessing, setIsProcessing] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
   const [ocrData, setOcrData] = useState<OcrExtractedData | null>(null);
-  const [showHistory, setShowHistory] = useState(false);
+  const [activeTab, setActiveTab] = useState("capture");
   const [history, setHistory] = useState<OcrExtractedData[]>([]);
 
   // Load history when toggled
@@ -52,10 +46,10 @@ export default function OcrScreen() {
   }, []);
 
   useEffect(() => {
-    if (showHistory) {
+    if (activeTab === "archives") {
       loadHistory();
     }
-  }, [showHistory, loadHistory]);
+  }, [activeTab, loadHistory]);
 
   const pickImage = async (useCamera: boolean) => {
     try {
@@ -181,106 +175,37 @@ export default function OcrScreen() {
     );
   };
 
+  const handleDeleteHistoryItem = async (index: number) => {
+    await ocrHistoryStorage.removeByIndex(index);
+    await loadHistory();
+  };
+
+  const showHistory = activeTab === "archives";
+
   return (
     <SafeAreaView className="flex-1 bg-background">
       <ScrollView className="flex-1" showsVerticalScrollIndicator={false}>
-        {/* Immersive Header */}
-        <View className="px-6 pt-12 pb-6">
-          <Text className="text-5xl font-black text-foreground tracking-tighter mb-4">
-            Scanner
-          </Text>
-          <View className="flex-row items-center gap-4">
-            <View className="bg-primary/10 px-4 py-2 rounded-2xl border border-primary/20 flex-row items-center gap-2">
-              <Text className="text-primary font-black text-xl">
-                {history.length}
-              </Text>
-              <Text className="text-[10px] font-black text-primary uppercase tracking-widest">
-                Archived
-              </Text>
-            </View>
-            <Text className="text-xs font-bold text-muted-foreground leading-tight flex-1">
-              {showHistory
-                ? "Browsing secure local records and extracted metadata."
-                : "Awaiting capture for real-time ID verification."}
-            </Text>
-          </View>
-        </View>
+        {/* Screen Header */}
+        <ScreenHeader
+          title="Scanner"
+          statValue={history.length}
+          statLabel="Archived"
+          description={
+            showHistory
+              ? "Browsing secure local records and extracted metadata."
+              : "Awaiting capture for real-time ID verification."
+          }
+        />
 
-        {/* Unified Toggle */}
-        <View className="px-6 pb-6">
-          <View className="flex-row bg-white/5 p-1 rounded-[24px] border border-white/10">
-            <TouchableOpacity
-              onPress={() => setShowHistory(false)}
-              style={{
-                flex: 1,
-                flexDirection: "row",
-                alignItems: "center",
-                justifyContent: "center",
-                paddingVertical: 12,
-                borderRadius: 20,
-                gap: 8,
-                backgroundColor: !showHistory
-                  ? "hsl(199, 65%, 50%)"
-                  : "transparent",
-              }}
-            >
-              <Icon
-                as={Scan}
-                size={16}
-                className={
-                  !showHistory
-                    ? "text-primary-foreground"
-                    : "text-muted-foreground"
-                }
-              />
-              <Text
-                className={cn(
-                  "text-[10px] font-black uppercase tracking-[2px]",
-                  !showHistory
-                    ? "text-primary-foreground"
-                    : "text-muted-foreground"
-                )}
-              >
-                Capture
-              </Text>
-            </TouchableOpacity>
-            <TouchableOpacity
-              onPress={() => setShowHistory(true)}
-              style={{
-                flex: 1,
-                flexDirection: "row",
-                alignItems: "center",
-                justifyContent: "center",
-                paddingVertical: 12,
-                borderRadius: 20,
-                gap: 8,
-                backgroundColor: showHistory
-                  ? "hsl(199, 65%, 50%)"
-                  : "transparent",
-              }}
-            >
-              <Icon
-                as={History}
-                size={16}
-                className={
-                  showHistory
-                    ? "text-primary-foreground"
-                    : "text-muted-foreground"
-                }
-              />
-              <Text
-                className={cn(
-                  "text-[10px] font-black uppercase tracking-[2px]",
-                  showHistory
-                    ? "text-primary-foreground"
-                    : "text-muted-foreground"
-                )}
-              >
-                Archives
-              </Text>
-            </TouchableOpacity>
-          </View>
-        </View>
+        {/* Tab Toggle */}
+        <ToggleTabs
+          options={[
+            { key: "capture", label: "Capture", icon: Scan },
+            { key: "archives", label: "Archives", icon: History },
+          ]}
+          activeKey={activeTab}
+          onChange={setActiveTab}
+        />
 
         <View className="px-6">
           {showHistory ? (
@@ -315,83 +240,11 @@ export default function OcrScreen() {
                   </View>
 
                   {history.map((item, index) => (
-                    <Card
+                    <HistoryCard
                       key={index}
-                      className="rounded-[44px] border-white/10 bg-white shadow-2xl p-7"
-                    >
-                      <View className="gap-6">
-                        <View className="flex-row items-center gap-4">
-                          <View className="bg-primary/10 p-4 rounded-[20px] border border-primary/20">
-                            <Icon
-                              as={User}
-                              size={20}
-                              className="text-primary"
-                            />
-                          </View>
-                          <View className="flex-1">
-                            <Text className="text-[10px] font-black text-muted-foreground uppercase tracking-widest opacity-60 mb-1">
-                              Subject Identity
-                            </Text>
-                            <Text className="text-2xl font-black text-foreground tracking-tighter">
-                              {item.name.value || "UNKNOWN"}
-                            </Text>
-                          </View>
-                        </View>
-
-                        <View className="flex-row gap-4">
-                          <View className="flex-1 p-4 rounded-3xl border border-white/10">
-                            <Text className="text-[8px] font-black text-muted-foreground uppercase tracking-widest mb-1 opacity-60">
-                              Credential ID
-                            </Text>
-                            <Text className="text-sm font-bold text-foreground">
-                              {item.idNumber.value || "---"}
-                            </Text>
-                          </View>
-                          <View className="flex-1 p-4 rounded-3xl border border-white/10">
-                            <Text className="text-[8px] font-black text-muted-foreground uppercase tracking-widest mb-1 opacity-60">
-                              DOB Marker
-                            </Text>
-                            <Text className="text-sm font-bold text-foreground">
-                              {item.dateOfBirth.value || "---"}
-                            </Text>
-                          </View>
-                        </View>
-
-                        <View className="pt-4 border-t border-white/5 items-center">
-                          <Pressable
-                            onPress={() => {
-                              Alert.alert(
-                                "Destroy Record",
-                                "Permanently remove this entry?",
-                                [
-                                  { text: "Keep", style: "cancel" },
-                                  {
-                                    text: "Destroy",
-                                    style: "destructive",
-                                    onPress: async () => {
-                                      await ocrHistoryStorage.removeByIndex(
-                                        index
-                                      );
-                                      await loadHistory();
-                                    },
-                                  },
-                                ]
-                              );
-                            }}
-                            className="flex-row items-center gap-2"
-                          >
-                            <Icon
-                              as={Trash2}
-                              size={14}
-                              className="text-destructive"
-                            />
-                            <Text className="text-destructive font-black uppercase tracking-widest text-[10px]">
-                              Secure Deletion
-                            </Text>
-                          </Pressable>
-                        </View>
-                      </View>
-                    </Card>
+                      item={item}
+                      onDelete={() => handleDeleteHistoryItem(index)}
+                    />
                   ))}
                 </>
               )}
